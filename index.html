@@ -195,7 +195,7 @@ const hh=v=>v||'';
 
 function datos(){
   const g=id=>$(id).value.trim();
-  const d={nombre:g('nombre'),mote:g('mote').replace(/^[«"'(]+|[»"')]+$/g,'').trim().toLowerCase(),lugar:g('lugar'),fecha:fTxt($('fecha').value,true),edad:g('edad'),rel:$('rel').value,cony:g('conyuge'),
+  const d={nombre:g('nombre'),mote:g('mote').replace(/^[«"'(]+|[»"')]+$/g,'').trim().toLowerCase().replace(/^./,c=>c.toUpperCase()),lugar:g('lugar'),fecha:fTxt($('fecha').value,true),edad:g('edad'),rel:$('rel').value,cony:g('conyuge'),
     firma:g('firma'),parr:g('parroquia'),cita:CITAS[+$('cita').value]||CITAS[0],
     tr:sexo==='H'?'D.':'D.ª',trC:sexo==='H'?'D.ª':'D.'};
   // funeral
@@ -247,7 +247,7 @@ function render(k,paint){
   LS('1px');y+=24*k;
   T((d.tr+' '+(d.nombre||'')).toUpperCase(),'700 # "Cormorant Garamond"',80,88);
   LS('0px');
-  if(d.mote){y+=4*k;T('«'+d.mote+'»','italic 500 # "Cormorant Garamond"',50,58,'#333')}y+=24*k;
+  if(d.mote){y+=4*k;T('«'+d.mote+'»','italic 700 # "Cormorant Garamond"',52,60,'#222')}y+=24*k;
   for(const l of lineasFallecio(d))T(l,'400 # "EB Garamond"',40,52);
   if(d.rel&&d.cony){y+=10*k;T(d.rel+' '+d.trC+' '+d.cony+'.','italic 400 # "EB Garamond"',40,52)}
   y+=30*k;
@@ -291,7 +291,7 @@ function dibujar(){
 }
 
 function texto(){
-  const d=datos(),t=['✝ *AVISOS PARROQUIALES – NECROLÓGICA*','','Rogad a Dios en caridad por el alma de','*'+d.tr+' '+d.nombre.toUpperCase()+'*',...(d.mote?['_«'+d.mote+'»_']:[]),'',lineasFallecio(d).join(' ')];
+  const d=datos(),t=['✝ *AVISOS PARROQUIALES – NECROLÓGICA*','','Rogad a Dios en caridad por el alma de','*'+d.tr+' '+d.nombre.toUpperCase()+'*',...(d.mote?['*«'+d.mote+'»*']:[]),'',lineasFallecio(d).join(' ')];
   if(d.rel&&d.cony)t.push(d.rel+' '+d.trC+' '+d.cony+'.');
   t.push('','_'+d.cita[0]+' ('+d.cita[1]+')_','','*Funeral:* '+d.funeral+(d.cem?' '+d.cem:''),'*Tanatorio:* '+d.tanat,'',ORACION,'','*Descanse en paz.*','');
   if(d.firma)t.push(d.firma);if(d.parr)t.push(d.parr);
@@ -358,7 +358,7 @@ $('nuevo').addEventListener('click',()=>{
   try{localStorage.removeItem(KEY)}catch(e){}location.reload();
 });
 dibujar();
-Promise.all(['700 80px "Cormorant Garamond"','italic 500 46px "Cormorant Garamond"','400 40px "EB Garamond"','500 32px "EB Garamond"','600 30px "EB Garamond"','700 48px "EB Garamond"','italic 400 40px "EB Garamond"'].map(f=>document.fonts.load(f))).then(dibujar,dibujar);
+Promise.all(['700 80px "Cormorant Garamond"','italic 500 46px "Cormorant Garamond"','italic 700 52px "Cormorant Garamond"','400 40px "EB Garamond"','500 32px "EB Garamond"','600 30px "EB Garamond"','700 48px "EB Garamond"','italic 400 40px "EB Garamond"'].map(f=>document.fonts.load(f))).then(dibujar,dibujar);
 }
 </script>
 </body>

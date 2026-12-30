@@ -1,5 +1,5 @@
 // R.I.P. – funciona sin conexión. Al cambiar algún archivo, sube el número de versión.
-const CACHE='rip-v2';
+const CACHE='rip-v3';
 const FILES=[
  "./",
  "index.html",
@@ -19,6 +19,8 @@ const FILES=[
  "fonts/cormorant-garamond-latin-700-normal.woff2",
  "fonts/cormorant-garamond-latin-ext-700-normal.woff2",
  "fonts/cormorant-garamond-latin-500-italic.woff2",
+ "fonts/cormorant-garamond-latin-700-italic.woff2",
+ "fonts/cormorant-garamond-latin-ext-700-italic.woff2",
  "fonts/cormorant-garamond-latin-ext-500-italic.woff2",
  "fonts/eb-garamond-latin-400-normal.woff2",
  "fonts/eb-garamond-latin-ext-400-normal.woff2",
