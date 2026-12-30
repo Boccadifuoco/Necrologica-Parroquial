@@ -1,5 +1,5 @@
 // R.I.P. – funciona sin conexión. Al cambiar algún archivo, sube el número de versión.
-const CACHE='rip-v1';
+const CACHE='rip-v2';
 const FILES=[
  "./",
  "index.html",

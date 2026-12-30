@@ -44,6 +44,7 @@ h2:first-child{margin-top:0;padding-top:0;border-top:0}
 [hidden]{display:none!important}
 .dia{border:1px solid var(--line);border-radius:10px;padding:10px 14px 6px;margin:10px 0 0}
 .dia legend{font-weight:600;padding:0 6px}
+.chk.lg{font-weight:600;margin:0}
 .hint{font-weight:400;color:var(--mute);font-size:14px}
 input,select,textarea{width:100%;font:16px "EB Garamond",serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fbfaf8,#1a1918);color:var(--ink)}
 textarea{min-height:64px;resize:vertical}
@@ -76,6 +77,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
       <h2>Difunto</h2>
       <label for="nombre">Nombre y apellidos</label>
       <input id="nombre" placeholder="Nombre y apellidos">
+      <label for="mote">Mote <span class="hint">(opcional)</span></label>
+      <input id="mote" placeholder="Por ejemplo: el Moreno">
       <div class="key">
         <label for="lugar">Lugar del fallecimiento</label>
         <input id="lugar" value="San Adrián">
@@ -109,17 +112,19 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
         <option value="">La familia no recibirá</option>
       </select>
       <div id="tBox">
-        <label class="chk"><input type="checkbox" id="aOn"> Recibe también el día anterior</label>
         <fieldset id="aBox" class="dia">
-          <legend>Primer día</legend>
+          <legend><label class="chk lg"><input type="checkbox" id="aOn"> Víspera del funeral</label></legend>
+          <div id="aIn">
           <input id="aDia" type="date" aria-label="Primer día">
           <label class="chk"><input type="checkbox" id="aM1"> Por la mañana</label>
           <div class="row" id="aMBox"><input id="aMa" type="time" value="10:00" aria-label="Primer día, mañana desde"><input id="aMb" type="time" value="13:00" aria-label="Primer día, mañana hasta"></div>
           <label class="chk"><input type="checkbox" id="aT1" checked> Por la tarde</label>
           <div class="row" id="aTBox"><input id="aTa" type="time" value="16:00" aria-label="Primer día, tarde desde"><input id="aTb" type="time" value="21:00" aria-label="Primer día, tarde hasta"></div>
+          </div>
         </fieldset>
         <fieldset class="dia">
-          <legend id="tLeg">Día</legend>
+          <legend><label class="chk lg"><input type="checkbox" id="tOn" checked> Día del funeral</label></legend>
+          <div id="tIn">
           <input id="tDia" type="date" aria-label="Día del tanatorio">
           <label class="chk"><input type="checkbox" id="tM1" checked> Por la mañana</label>
           <div class="row" id="tMBox"><input id="tMa" type="time" value="10:00" aria-label="Mañana desde"><input id="tMb" type="time" value="13:00" aria-label="Mañana hasta"></div>
@@ -127,6 +132,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
           <div id="tTBox">
             <div class="row"><input id="tTa" type="time" value="16:00" aria-label="Tarde desde"><input id="tTb" type="time" value="20:00" aria-label="Tarde hasta"></div>
             <label class="chk"><input type="checkbox" id="tHF" checked> Hasta la hora del funeral</label>
+          </div>
           </div>
         </fieldset>
       </div>
@@ -189,7 +195,7 @@ const hh=v=>v||'';
 
 function datos(){
   const g=id=>$(id).value.trim();
-  const d={nombre:g('nombre'),lugar:g('lugar'),fecha:fTxt($('fecha').value,true),edad:g('edad'),rel:$('rel').value,cony:g('conyuge'),
+  const d={nombre:g('nombre'),mote:g('mote').replace(/^[«"'(]+|[»"')]+$/g,'').trim().toLowerCase(),lugar:g('lugar'),fecha:fTxt($('fecha').value,true),edad:g('edad'),rel:$('rel').value,cony:g('conyuge'),
     firma:g('firma'),parr:g('parroquia'),cita:CITAS[+$('cita').value]||CITAS[0],
     tr:sexo==='H'?'D.':'D.ª',trC:sexo==='H'?'D.ª':'D.'};
   // funeral
@@ -209,7 +215,7 @@ function datos(){
     const dias=[];
     const uno=(dia,p)=>{const t=(dia?'el '+fTxt(dia):'')+(dia&&p.length?', ':'')+p.join(', y ');if(t)dias.push(t)};
     if($('aOn').checked)uno($('aDia').value,fr('aM1','aMa','aMb','aT1','aTa','aTb',null));
-    uno($('tDia').value,fr('tM1','tMa','tMb','tT1','tTa','tTb','tHF'));
+    if($('tOn').checked)uno($('tDia').value,fr('tM1','tMa','tMb','tT1','tTa','tTb','tHF'));
     d.tanat='La familia recibirá en el '+tan+(dias.length?' '+dias.join('; y ')+'.':'.');
   }
   return d;
@@ -240,7 +246,8 @@ function render(k,paint){
   T('POR EL ALMA DE','500 # "EB Garamond"',32,46,'#333');
   LS('1px');y+=24*k;
   T((d.tr+' '+(d.nombre||'')).toUpperCase(),'700 # "Cormorant Garamond"',80,88);
-  LS('0px');y+=24*k;
+  LS('0px');
+  if(d.mote){y+=4*k;T('«'+d.mote+'»','italic 500 # "Cormorant Garamond"',50,58,'#333')}y+=24*k;
   for(const l of lineasFallecio(d))T(l,'400 # "EB Garamond"',40,52);
   if(d.rel&&d.cony){y+=10*k;T(d.rel+' '+d.trC+' '+d.cony+'.','italic 400 # "EB Garamond"',40,52)}
   y+=30*k;
@@ -271,10 +278,10 @@ function vis(){
   $('tMBox').hidden=!$('tM1').checked;
   $('tTBox').hidden=!$('tT1').checked;
   $('tTb').hidden=$('tHF').checked;
-  $('aBox').hidden=!$('aOn').checked;
+  $('aIn').hidden=!$('aOn').checked;
+  $('tIn').hidden=!$('tOn').checked;
   $('aMBox').hidden=!$('aM1').checked;
   $('aTBox').hidden=!$('aT1').checked;
-  $('tLeg').textContent=$('aOn').checked?'Segundo día':'Día';
 }
 function dibujar(){
   vis();
@@ -284,7 +291,7 @@ function dibujar(){
 }
 
 function texto(){
-  const d=datos(),t=['✝ *AVISOS PARROQUIALES – NECROLÓGICA*','','Rogad a Dios en caridad por el alma de','*'+d.tr+' '+d.nombre.toUpperCase()+'*','',lineasFallecio(d).join(' ')];
+  const d=datos(),t=['✝ *AVISOS PARROQUIALES – NECROLÓGICA*','','Rogad a Dios en caridad por el alma de','*'+d.tr+' '+d.nombre.toUpperCase()+'*',...(d.mote?['_«'+d.mote+'»_']:[]),'',lineasFallecio(d).join(' ')];
   if(d.rel&&d.cony)t.push(d.rel+' '+d.trC+' '+d.cony+'.');
   t.push('','_'+d.cita[0]+' ('+d.cita[1]+')_','','*Funeral:* '+d.funeral+(d.cem?' '+d.cem:''),'*Tanatorio:* '+d.tanat,'',ORACION,'','*Descanse en paz.*','');
   if(d.firma)t.push(d.firma);if(d.parr)t.push(d.parr);
@@ -302,7 +309,8 @@ $('tM').addEventListener('click',()=>setSexo('M'));
 // el día del tanatorio sigue al del funeral mientras no se cambie a mano
 let tDiaManual=false;
 $('tDia').addEventListener('input',()=>{tDiaManual=true});
-$('fDia').addEventListener('input',()=>{if(!tDiaManual)$('tDia').value=$('fDia').value});
+$('fDia').addEventListener('input',()=>{if(!tDiaManual)$('tDia').value=$('fDia').value;if(!aDiaManual&&$('fDia').value){const [y,m,dd]=$('fDia').value.split('-').map(Number);$('aDia').value=iso(new Date(y,m-1,dd-1))}});
+let aDiaManual=false;$('aDia').addEventListener('input',()=>{aDiaManual=true});
 $('f').addEventListener('input',dibujar);
 $('f').addEventListener('change',dibujar);
 $('f').addEventListener('submit',e=>e.preventDefault());
